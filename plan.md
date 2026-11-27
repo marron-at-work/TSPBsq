@@ -80,9 +80,9 @@ For built-ins, start with `@minValue` and `@maxValue` on numeric scalars and fie
 
 **Acceptance checks:** Compile real TypeSpec fixtures, compare generated text for names, order, and expression fidelity, and type-check supported outputs with the pinned Bosque toolchain. Exercise numeric boundaries using a data-only Bosque fixture, not by calling a stub. Include a deliberately ill-typed Bosque condition: it should pass through unchanged and fail the Bosque check, not be guessed at or rewritten. Negative emitter fixtures should include model inheritance and `@pre` on a model.
 
-## Decisions for review
+## Notes
 
 - **Type coverage:** Proposed first slice is booleans, strings, and integers with proven range mappings. List an explicit outcome for every other built-in scalar. Reject unsupported scalars, optional fields/parameters, nullable or anonymous unions, collections, and generics until their semantics are specified; do not treat absence as a default value.
-- **Declaration coverage:** Start with simple enums, named union variants, namespace-level `op`s, and models with ordinary fields and spreads. Diagnose explicitly valued enums, unnamed union variants, interface operations, and indexers unless a faithful mapping is agreed.
+- **Declaration coverage:** Start with simple enums, named union variants, namespace-level `op`s, and models with ordinary fields and spreads. Diagnose explicitly valued enums, unnamed union variants, interface operations, and indexers.
 - **Output layout:** Proposed default is one file per application namespace, mirroring nested namespaces as directories. Choose a default Bosque namespace for declarations in TypeSpec's global namespace and test cross-namespace references.
-- **Decorator policy:** Proposed default is to ignore documentation and transport metadata, but diagnose unsupported value constraints. Confirm whether v1 needs any additional built-in decorators or custom `@invariant` on scalars.
+- **Decorator policy:** Proposed default is to ignore documentation and transport metadata, but diagnose unsupported value constraints. Include `@invariant` on scalars.

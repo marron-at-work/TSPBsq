@@ -1,0 +1,29 @@
+{
+  "name": "typespec-bosque",
+  "version": "0.1.0",
+  "description": "Emit Bosque source declarations and contracts from TypeSpec",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "exports": {
+    ".": {
+      "typespec": "./lib/main.tsp",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["lib", "src"],
+  "peerDependencies": {
+    "@typespec/compiler": "1.18.0"
+  },
+  "devDependencies": {
+    "@typespec/compiler": "1.18.0"
+  },
+  "scripts": {
+    "bosque:setup": "node scripts/bosque.mjs --setup",
+    "bosque:check": "node scripts/bosque.mjs",
+    "test": "node --test",
+    "test:runtime": "BOSQUE_RUNTIME=1 node --test --test-name-pattern='runtime numeric boundaries'"
+  }
+}

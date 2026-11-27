@@ -1,0 +1,19 @@
+declare namespace BoundaryChecks {
+    using Bounds;
+    using TypeSpecPrimitives;
+}
+
+public function main(mode: Int, x: Nat): Bool {
+    if (mode == 0i) {
+        return Bounds::Rating{x}.value == x;
+    }
+    if (mode == 1i) {
+        let value = Bounds::Sample{Bounds::Rating{x}, 5n<Bounds::Rating>, 0n<TypeSpecPrimitives::Uint8>};
+        return value.capped.value == x;
+    }
+    if (mode == 2i) {
+        let value = Bounds::Sample{1n<Bounds::Rating>, Bounds::Rating{x}, 0n<TypeSpecPrimitives::Uint8>};
+        return value.other.value == x;
+    }
+    return TypeSpecPrimitives::Uint8{x}.value == x;
+}

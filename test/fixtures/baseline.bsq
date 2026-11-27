@@ -1,0 +1,23 @@
+declare namespace Catalog;
+
+entity Item {
+    field name: String;
+    invariant $name !== "";
+}
+
+public function lookup(name: String): Item
+    requires name !== "";
+    ensures $return.name === name;
+{
+    abort;
+}
+
+type Rating = Nat{1n, 5n} & {
+    invariant $value != 3n;
+}
+
+datatype Answer of
+    AnswerText { field value: String; }
+    AnswerOtherText { field value: String; }
+    AnswerFlag { field value: Bool; }
+;

@@ -1,0 +1,38 @@
+declare namespace Weather;
+
+type Fahrenheit = Int{-2147483648i, 2147483647i};
+
+entity Forecast {
+    field location: SimpleZipcode;
+    field temp: TempRange;
+    field windSpeed: WindSpeedRange;
+    field hourly: List<Percentage>;
+    invariant $hourly.empty() | $hourly.size() == 12n;
+}
+
+type Mph = Int{-2147483648i, 2147483647i};
+
+type Percentage = Int{0i, 100i};
+
+type SimpleZipcode = String & {
+    invariant Regex::accepts(/[0-9]{5}/, $value);
+}
+
+entity TempRange {
+    field low: Fahrenheit;
+    field high: Fahrenheit;
+    invariant $low.value <= $high.value;
+}
+
+entity WindSpeedRange {
+    field min: Mph;
+    field max: Mph;
+    invariant $min.value <= $max.value;
+}
+
+public function getForecast(location: String): Forecast
+    requires Regex::accepts(/([A-Z]{3})|([0-9]{5}("-"[0-9]{4})?)/, location);
+    ensures Regex::accepts(/[0-9]{5}("-"[0-9]{4})?/, location) ==> location.startsWith<String>($return.location.value);
+{
+    abort;
+}

@@ -83,6 +83,57 @@ test("resolves declarations and constraints deterministically", (t) => {
   assert.equal(result.status, 0, result.log);
 });
 
+test("the forecast example preserves its data and contracts as valid Bosque", (t) => {
+  const dir = setup(t, { "forecast.tsp": undefined });
+  const emitted = compile(dir, "forecast.tsp");
+  assert.equal(emitted.status, 0, emitted.log);
+  assert.deepEqual(Object.keys(emitted.files), ["Weather.bsq"]);
+  const weather = emitted.files["Weather.bsq"];
+  assert.equal(weather, readFileSync(fixture("forecast.bsq"), "utf8"));
+  assert.match(weather, /field hourly: List<Percentage>;/);
+  assert.match(weather, /type Percentage = Int\{0i, 100i};/);
+  assert.match(weather, /invariant Regex::accepts\(\/\[0-9\]\{5}\/, \$value\);/);
+  assert.match(weather, /invariant \$low\.value <= \$high\.value;/);
+  assert.match(weather, /invariant \$min\.value <= \$max\.value;/);
+  assert.match(weather, /invariant \$hourly\.empty\(\) \| \$hourly\.size\(\) == 12n;/);
+  assert.match(weather, /public function getForecast\(location: String\): Forecast/);
+  assert.match(weather, /requires Regex::accepts/);
+  assert.match(weather, /ensures .*location\.startsWith<String>\(\$return\.location\.value\);/);
+  const bosque = check(...emitted.paths);
+  assert.equal(bosque.status, 0, bosque.log);
+});
+
+test("emits nested arrays with qualified, anonymous, and recursive element types", (t) => {
+  const dir = setup(t, {
+    "main.tsp": `
+namespace Other { model Entry { flag: boolean; } }
+namespace Example {
+  model Batch {
+    entries: Other.Entry[][];
+    inline: Array<{ flag: boolean; }>;
+    children: Batch[];
+    counts: uint8[];
+  }
+  union Answer { entries: Other.Entry[] }
+  op collect(values: Array<Other.Entry>): Other.Entry[];
+}
+`,
+  });
+  const emitted = compile(dir, "main.tsp");
+  assert.equal(emitted.status, 0, emitted.log);
+  const example = emitted.files["Example.bsq"];
+  assert.match(example, /using Other;/);
+  assert.match(example, /field entries: List<List<Other::Entry>>;/);
+  assert.match(example, /field inline: List<BatchInlineItem>;/);
+  assert.match(example, /entity BatchInlineItem \{\n    field flag: Bool;/);
+  assert.match(example, /field children: List<Batch>;/);
+  assert.match(example, /field counts: List<TypeSpecPrimitives::Uint8>;/);
+  assert.match(example, /AnswerEntries \{ field value: List<Other::Entry>; }/);
+  assert.match(example, /function collect\(values: List<Other::Entry>\): List<Other::Entry>/);
+  const bosque = check(...emitted.paths);
+  assert.equal(bosque.status, 0, bosque.log);
+});
+
 test("copies ill-typed expressions unchanged for Bosque to reject", (t) => {
   const dir = setup(t, { "ill-typed.tsp": undefined });
   const { status, log, paths, files } = compile(dir, "ill-typed.tsp");
@@ -228,7 +279,10 @@ const unsupported = [
   ["nullable unions", "union Choice { empty: null }", /nullable/],
   ["anonymous unions", "op bad(): string | boolean;", /Anonymous, nullable, or external union/],
   ["interface operations", "interface Actions { act(): string; }", /Interface 'Actions' is not supported/],
-  ["collections", "model Item { values: int8[]; }", /Collection or indexed model/],
+  ["indexed records", "model Item { values: Record<int8>; }", /Collection or indexed model/],
+  ["named array models", "model Items is Array<int8>;", /Collection or indexed model/],
+  ["unsupported array elements", "model Item { values: float64[]; }", /Built-in scalar 'float64'/],
+  ["array item constraints", "model Item { @minItems(1) values: int8[]; }", /@minItems is not supported/],
   ["generic definitions", "model Box<T> { value: T; }", /Generic model 'Box'/],
   ["unbounded integers", "op bad(): integer;", /Built-in scalar 'integer'/],
   ["unsupported scalar bases", "scalar Real extends float64;", /Built-in scalar 'float64'/],

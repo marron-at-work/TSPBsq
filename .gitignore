@@ -1,4 +1,5 @@
 /node_modules/
+/dist/
 /.bosque-core/
 /tsp-output/
 /typespec-bosque-*.tgz

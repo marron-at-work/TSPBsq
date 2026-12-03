@@ -15,13 +15,13 @@ const keywords = new Set(`
   when yield continue _ event status resource softcheck errtest chktest example success astype asvalue
 `.trim().split(/\s+/));
 
-export const typeName = (name) => /^[A-Z][_a-zA-Z0-9]+$/.test(name);
-export const variableName = (name) => /^[_a-z][_a-zA-Z0-9]*$/.test(name) && !keywords.has(name);
-export const memberName = (name) => /^[_a-zA-Z][_a-zA-Z0-9]*$/.test(name) && !keywords.has(name);
-export const title = (name) => name[0].toUpperCase() + name.slice(1);
-export const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+export const typeName = (name: string) => /^[A-Z][_a-zA-Z0-9]+$/.test(name);
+export const variableName = (name: string) => /^[_a-z][_a-zA-Z0-9]*$/.test(name) && !keywords.has(name);
+export const memberName = (name: string) => /^[_a-zA-Z][_a-zA-Z0-9]*$/.test(name) && !keywords.has(name);
+export const title = (name: string) => name[0].toUpperCase() + name.slice(1);
+export const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-export function reserve(names, wanted) {
+export function reserve(names: Set<string>, wanted: string): string {
   let result = wanted;
   for (let suffix = 2; names.has(result); suffix++) result = `${wanted}_${suffix}`;
   names.add(result);

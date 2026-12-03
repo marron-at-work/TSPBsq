@@ -4,7 +4,7 @@
 
 ## Install and emit
 
-Use Node.js 22.18+ on the 22.x line, or 24.11+. The compiler is pinned to TypeSpec `1.18.0`. In this repository, run `npm ci` and `npm pack`. Then install the resulting tarball in a TypeSpec project:
+Use Node.js 22.18+ on the 22.x line, or 24.11+. The compiler is pinned to TypeSpec `1.18.0`. The emitter is written in strict TypeScript; `npm run build` compiles `src/` to `dist/`. In this repository, run `npm ci` and `npm pack` (which builds automatically). Then install the resulting tarball in a TypeSpec project:
 
 ```sh
 npm install --save-dev @typespec/compiler@1.18.0 /path/to/typespec-bosque-0.1.0.tgz
@@ -45,11 +45,12 @@ The command emits `tsp-output/typespec-bosque/Catalog.bsq`. There is one file pe
 | `bytes`, `url`, `plainDate`, `plainTime`, `utcDateTime`, `offsetDateTime`, `duration`, `unixTimestamp32`, `TypeRef` | Rejected |
 | User-defined scalar | Named `type` without constructors. The scalar chain is flattened to a primitive with the intersection of its ranges and all its custom invariants. |
 | Named and anonymous models | `entity` with checked fields in order, including spreads. Anonymous names are derived from the first use site in deterministic traversal order. |
+| `T[]`, `Array<T>` | `List<T>` with recursively resolved element types, including nested arrays. |
 | Enum | `enum` with unchanged member names. Explicit values are rejected. |
 | Named union with named variants | `datatype` with a separate case for each alternative. For example, `Answer`'s `text` becomes `AnswerText`, with a `value` field for its payload. |
 | Namespace operation | `public function` with the same parameter names, order, and return type; TypeSpec `void` omits the Bosque return annotation. |
 
-Model inheritance, indexers and collections, generic declarations and instantiated generic types, optional or defaulted fields and parameters, nullable or anonymous unions, interface operations, and references to external data declarations are not supported. Documentation and transport/serialization metadata are not emitted. Length, item count, pattern, and format constraints are rejected rather than approximated.
+Model inheritance, named array models, other indexers and collections, generic declarations and instantiated generic types other than built-in arrays, optional or defaulted fields and parameters, nullable or anonymous unions, interface operations, and references to external data declarations are not supported. Documentation and transport/serialization metadata are not emitted. Length, item count, pattern, and format constraints are rejected rather than approximated.
 
 `@minValue`, `@maxValue`, `@minValueExclusive`, and `@maxValueExclusive` support exact integer bounds. The emitter uses native inclusive ranges for scalars and equivalent local invariants for fields (`requires` for parameters). A field constraint does not change other uses of the same scalar. Exclusive integer endpoints are shifted by one, without rounding. In Bosque, use `.value` to access the primitive inside a named numeric type.
 
@@ -66,6 +67,16 @@ npm run bosque:check -- test/fixtures/baseline.bsq
 npm test
 ```
 
-The setup builds BosqueCore at revision `2acee1c1a74937605f72f00f2e0704bd52eb4e51` in `.bosque-core/`. The `bosque:check` command accepts all generated `.bsq` files together and type-checks them without a business implementation or native build. `npm test` includes TypeSpec CLI compilation and Bosque checking of the Catalog example, repeated emission, and positive and negative fixtures.
+The setup builds BosqueCore at revision `2acee1c1a74937605f72f00f2e0704bd52eb4e51` in `.bosque-core/`. The `bosque:check` command accepts all generated `.bsq` files together and type-checks them without a business implementation or native build. `npm test` builds the emitter and includes TypeSpec CLI compilation and Bosque checking of the Catalog and Forecast examples, repeated emission, and positive and negative fixtures.
+
+To emit and check the [Forecast example](test/fixtures/forecast.tsp) directly:
+
+```sh
+npm run build
+npx tsp compile test/fixtures/forecast.tsp --emit typespec-bosque --output-dir tsp-output
+npm run bosque:check -- tsp-output/typespec-bosque/Weather.bsq
+```
+
+The example retains hourly percentages as a `List<Percentage>`, empty or containing 12 entries. Its ZIP-code validation uses an explicit Bosque `Regex::accepts` invariant instead of translating TypeSpec's `@pattern`. Numeric contracts compare named scalar `.value` fields; collection sizes use `Nat` literals such as `12n`.
 
 Run `npm run test:runtime` to build and execute the data-only numeric boundary checks. It requires GNU Make, a GNU C++23 toolchain, and the Boost.Regex, ICU, liburing, and OpenSSL development libraries. It constructs generated data types; it never invokes a stub.

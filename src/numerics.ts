@@ -5,16 +5,27 @@ import {
   getMinItemsAsNumeric, getMinLengthAsNumeric, getMinValueAsNumeric, getMinValueExclusiveAsNumeric,
   getFormat, getPattern,
 } from "@typespec/compiler";
+import type { DecoratorFunction, DiagnosticTarget, Model, ModelProperty, Program, Scalar } from "@typespec/compiler";
 
-const signed = (bits, base = "Int", suffix = "i") => {
+export interface IntegerRange {
+  base: string;
+  suffix: string;
+  min: bigint;
+  max: bigint;
+}
+
+export type PrimitiveRange = IntegerRange | { base: string; suffix?: never };
+export type ReportUnsupported = (target: DiagnosticTarget, reason: string) => void;
+
+const signed = (bits: number, base = "Int", suffix = "i"): IntegerRange => {
   const limit = 1n << (BigInt(bits) - 1n);
   return { base, suffix, min: -limit, max: limit - 1n };
 };
-const unsigned = (bits, base = "Nat", suffix = "n") => ({
+const unsigned = (bits: number, base = "Nat", suffix = "n"): IntegerRange => ({
   base, suffix, min: 0n, max: (1n << BigInt(bits)) - 1n,
 });
 
-export const primitives = new Map(Object.entries({
+export const primitives = new Map<string, PrimitiveRange>(Object.entries({
   boolean: { base: "Bool" },
   string: { base: "String" },
   int8: signed(8),
@@ -28,23 +39,26 @@ export const primitives = new Map(Object.entries({
   safeint: { base: "Int", suffix: "i", min: -9007199254740991n, max: 9007199254740991n },
 }));
 
-export const isInteger = (range) => range?.suffix !== undefined;
-export const literal = (value, range) => `${value}${range.suffix}`;
+export const isInteger = (range: PrimitiveRange | undefined): range is IntegerRange => range?.suffix !== undefined;
+export const literal = (value: bigint, range: IntegerRange): string => `${value}${range.suffix}`;
 
 const otherConstraints = [
   ["minLength", getMinLengthAsNumeric, $minLength], ["maxLength", getMaxLengthAsNumeric, $maxLength],
   ["pattern", getPattern, $pattern], ["minItems", getMinItemsAsNumeric, $minItems],
   ["maxItems", getMaxItemsAsNumeric, $maxItems], ["format", getFormat, $format],
-];
+] as const;
 const numericBounds = [
   ["minValue", getMinValueAsNumeric, $minValue, "min", 0n],
   ["maxValue", getMaxValueAsNumeric, $maxValue, "max", 0n],
   ["minValueExclusive", getMinValueExclusiveAsNumeric, $minValueExclusive, "min", 1n],
   ["maxValueExclusive", getMaxValueExclusiveAsNumeric, $maxValueExclusive, "max", -1n],
-];
+] as const;
 
-export function constrain(program, target, range, fail) {
-  const annotationFor = (decorator) => target.decorators.find((application) => application.decorator === decorator)?.node ?? target;
+export function constrain(program: Program, target: Scalar | ModelProperty | Model, range: PrimitiveRange, fail: ReportUnsupported): PrimitiveRange;
+export function constrain(program: Program, target: Scalar | ModelProperty | Model, range: PrimitiveRange | undefined, fail: ReportUnsupported): PrimitiveRange | undefined;
+export function constrain(program: Program, target: Scalar | ModelProperty | Model, range: PrimitiveRange | undefined, fail: ReportUnsupported): PrimitiveRange | undefined {
+  const annotationFor = (decorator: DecoratorFunction): DiagnosticTarget =>
+    target.decorators.find((application) => application.decorator === decorator)?.node ?? target;
   for (const [name, get, decorator] of otherConstraints) {
     if (get(program, target) !== undefined) {
       fail(annotationFor(decorator), `@${name} is not supported on '${target.name}'.`);
@@ -52,13 +66,13 @@ export function constrain(program, target, range, fail) {
   }
 
   let result = range;
-  let lastBound;
+  let lastBound: DiagnosticTarget | undefined;
   for (const [name, get, decorator, side, offset] of numericBounds) {
     const value = get(program, target);
     if (value === undefined) continue;
     const annotation = annotationFor(decorator);
     const integer = value.asBigInt();
-    if (!isInteger(range) || integer === null) {
+    if (!isInteger(result) || integer === null) {
       fail(annotation, `@${name} on '${target.name}' requires a supported integer type and an exact integer bound.`);
       continue;
     }
@@ -76,6 +90,6 @@ export function constrain(program, target, range, fail) {
   return result;
 }
 
-export function rangeSyntax(range) {
+export function rangeSyntax(range: PrimitiveRange): string {
   return isInteger(range) ? `{${literal(range.min, range)}, ${literal(range.max, range)}}` : "";
 }

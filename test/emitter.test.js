@@ -103,6 +103,16 @@ test("the forecast example preserves its data and contracts as valid Bosque", (t
   assert.equal(bosque.status, 0, bosque.log);
 });
 
+test("the rental example compiles with its imported forecast", (t) => {
+  const dir = setup(t, { "rental.tsp": undefined, "forecast.tsp": undefined });
+  const emitted = compile(dir, "rental.tsp");
+  assert.equal(emitted.status, 0, emitted.log);
+  assert.equal(emitted.files["TypeSpecGlobal.bsq"], readFileSync(fixture("rental.bsq"), "utf8"));
+  assert.equal(emitted.files["Weather.bsq"], readFileSync(fixture("forecast.bsq"), "utf8"));
+  const bosque = check(...emitted.paths);
+  assert.equal(bosque.status, 0, bosque.log);
+});
+
 test("emits nested arrays with qualified, anonymous, and recursive element types", (t) => {
   const dir = setup(t, {
     "main.tsp": `

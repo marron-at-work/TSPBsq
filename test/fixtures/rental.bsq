@@ -1,0 +1,17 @@
+declare namespace TypeSpecGlobal;
+
+type Quantity = Int{0i, 2147483647i};
+
+entity RentalResponse {
+    field confirmed: Bool;
+    field quantity: Quantity;
+}
+
+public function processRentalRequest(location: String, quantity: Quantity, partialok: Bool): RentalResponse
+    requires Regex::accepts(/([A-Z]{3})|([0-9]{5}("-"[0-9]{4})?)/, location);
+    requires quantity > 0i<Quantity>;
+    ensures $return.confirmed & partialok ==> 0i<Quantity> < $return.quantity & $return.quantity <= quantity;
+    ensures $return.confirmed & !partialok ==> $return.quantity == quantity;
+{
+    abort;
+}

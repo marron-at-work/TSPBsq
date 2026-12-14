@@ -1,5 +1,4 @@
 import "typespec-bosque";
-
 using Bosque;
 
 @service(#{ title: "Weather Forecast Service" })

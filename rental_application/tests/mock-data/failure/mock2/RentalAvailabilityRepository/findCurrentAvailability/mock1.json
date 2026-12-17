@@ -1,0 +1,17 @@
+{
+  "error" : {
+    "message" : "Query timed out while fetching current availability from rental_availability",
+    "role" : "storage",
+    "style" : "timeout",
+    "type" : "DB_TIMEOUT"
+  },
+  "match" : {
+    "method" : "findCurrentAvailability",
+    "repository" : "RentalAvailabilityRepository",
+    "args" : [ ]
+  },
+  "mockflow" : {
+    "mode" : "error",
+    "version" : "1.0"
+  }
+}

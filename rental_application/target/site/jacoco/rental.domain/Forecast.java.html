@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Forecast.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">rental</a> &gt; <a href="index.source.html" class="el_package">rental.domain</a> &gt; <span class="el_source">Forecast.java</span></div><h1>Forecast.java</h1><pre class="source lang-java linenums">package rental.domain;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public class Forecast {
+    private final TempRange temp;
+    private final WindSpeedInfo winds;
+    private final ForecastDetail info;
+
+    @JsonCreator
+    public Forecast(
+            @JsonProperty(&quot;temp&quot;) TempRange temp,
+            @JsonProperty(&quot;winds&quot;) WindSpeedInfo winds,
+<span class="fc" id="L15">            @JsonProperty(&quot;info&quot;) ForecastDetail info) {</span>
+<span class="fc" id="L16">        this.temp = temp;</span>
+<span class="fc" id="L17">        this.winds = winds;</span>
+<span class="fc" id="L18">        this.info = info;</span>
+<span class="fc" id="L19">    }</span>
+
+    public TempRange getTemp() {
+<span class="nc" id="L22">        return temp;</span>
+    }
+
+    public WindSpeedInfo getWinds() {
+<span class="fc" id="L26">        return winds;</span>
+    }
+
+    public ForecastDetail getInfo() {
+<span class="fc" id="L30">        return info;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

@@ -1,0 +1,20 @@
+{
+  "forecast" : {
+    "info" : "fog",
+    "temp" : {
+      "kind" : 2,
+      "value" : {
+        "high" : 32,
+        "low" : 8
+      }
+    },
+    "winds" : {
+      "kind" : 2,
+      "value" : {
+        "max" : 100,
+        "min" : 1,
+        "windDirection" : "west"
+      }
+    }
+  }
+}

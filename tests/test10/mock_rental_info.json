@@ -1,0 +1,7 @@
+{
+  "rentalinfo" : {
+    "inventory" : 20,
+    "reservations" : 10,
+    "returns" : 1
+  }
+}
